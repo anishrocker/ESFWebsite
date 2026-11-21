@@ -1,24 +1,47 @@
-import { readFile, access } from 'node:fs/promises';
+import { readFile, readdir, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const root = new URL('../', import.meta.url);
-const html = await readFile(new URL('index.html', root), 'utf8');
-const css = await readFile(new URL('styles.css', root), 'utf8');
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
-assert.equal(ids.length, new Set(ids).size, 'HTML ids must be unique');
-for (const match of html.matchAll(/(?:href|aria-controls|aria-labelledby)="(#?[^"\s]+)"/g)) {
-  const target = match[1];
-  if (target.startsWith('#')) assert(ids.includes(target.slice(1)), `Missing anchor ${target}`);
-  if (match[0].startsWith('aria-')) assert(ids.includes(target), `Missing accessibility target ${target}`);
+const files = (await readdir(root)).filter(file => file.endsWith('.html'));
+assert.equal(files.length, 8, 'Expected eight separate pages');
+const pages = new Map();
+const titles = new Set();
+for (const file of files) {
+  const html = await readFile(new URL(file, root), 'utf8');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size, `${file}: duplicate IDs`);
+  assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${file}: use one main heading`);
+  assert.equal([...html.matchAll(/aria-current="page"/g)].length, 1, `${file}: identify active navigation`);
+  const title = html.match(/<title>(.*?)<\/title>/)[1];
+  assert(!titles.has(title), `${file}: duplicate page title`);
+  titles.add(title);
+  pages.set(file, { html, ids: new Set(ids) });
 }
-const assets = new Set([...html.matchAll(/(?:src|href|data-photo)="(assets\/[^"#]+)"/g)].map(match => match[1]));
-for (const match of css.matchAll(/url\('([^']+)'\)/g)) assets.add(match[1]);
-for (const asset of assets) await access(new URL(asset, root));
-for (const match of html.matchAll(/<img\b[^>]*>/g)) assert(/\balt="[^"]*"/.test(match[0]), 'Image missing alt text');
-assert.equal([...html.matchAll(/<h1\b/g)].length, 1, 'Use one main heading');
-assert(html.includes('https://www.instagram.com/esf_basiscedarpark/'), 'Missing chapter Instagram');
-assert(html.includes('https://substack.com/@endlesssmilesfoundationbcpk'), 'Missing chapter journal');
-assert(html.includes('November 2026 · Date TBA'), 'Fundraiser must keep unconfirmed exact date clear');
-assert(html.includes('not BASIS Cedar Park chapter totals'), 'Foundation numbers must be distinguished from chapter totals');
+let links = 0;
+for (const [file, { html, ids }] of pages) {
+  for (const tag of html.matchAll(/<[a-z]+\b[^>]*>/gi)) {
+    for (const attr of tag[0].matchAll(/\b(href|src|data-photo|aria-controls|aria-labelledby|aria-describedby)="([^"]*)"/g)) {
+      const [, kind, value] = attr;
+      if (kind.startsWith('aria-')) {
+        for (const id of value.split(/\s+/)) assert(ids.has(id), `${file}: missing ${kind} target ${id}`);
+        continue;
+      }
+      if (!value || /^(https?:|mailto:|tel:)/.test(value) || value.startsWith('/_vercel/')) continue;
+      const [path, fragment] = value.split('#');
+      const target = path ? pages.get(path) : pages.get(file);
+      if (path) await access(new URL(path, root));
+      if (fragment) assert(target?.ids.has(fragment), `${file}: broken target ${value}`);
+      links++;
+    }
+  }
+  for (const image of html.matchAll(/<img\b[^>]*>/g)) assert(/\balt="[^"]*"/.test(image[0]), `${file}: missing image description`);
+  assert(html.includes('type="module" src="app.js"'), `${file}: shared script must load as a module`);
+}
+const css = await readFile(new URL('styles.css', root), 'utf8');
+for (const match of css.matchAll(/url\('([^']+)'\)/g)) await access(new URL(match[1], root));
+assert(!pages.get('index.html').html.includes('id="leadership"'), 'Move leadership off the homepage');
+assert(!pages.get('index.html').html.includes('id="future-projects"'), 'Move projects off the homepage');
+assert(pages.get('events.html').html.includes('November 2026 · Date TBA'), 'Preserve unconfirmed fundraiser date');
+assert(pages.get('impact.html').html.includes('not BASIS Cedar Park chapter totals'), 'Preserve foundation attribution');
 const hosting = JSON.parse(await readFile(new URL('.openai/hosting.json', root), 'utf8'));
 assert(hosting.project_id && hosting.static.directory === 'dist', 'Invalid hosting configuration');
-console.log(`Passed: ${ids.length} unique IDs, all anchor/accessibility targets, ${assets.size} local assets, image descriptions, chapter links, and content boundaries.`);
+console.log(`Passed: ${files.length} pages, ${links} local references, unique titles, accessible navigation, anchors, images, and content boundaries.`);

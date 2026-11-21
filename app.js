@@ -1,7 +1,14 @@
+import { sectionPages } from './page-map.js';
 import { injectSpeedInsights } from './vendor/speed-insights.mjs';
 
 // Initialize Vercel Speed Insights
 injectSpeedInsights();
+
+// Keep bookmarks to sections from the original homepage working.
+if (location.pathname.endsWith('/') || location.pathname.endsWith('/index.html')) {
+  const targetPage = sectionPages[location.hash.slice(1)];
+  if (targetPage && targetPage !== 'index.html') location.replace(targetPage + location.hash);
+}
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#main-nav');
@@ -71,6 +78,7 @@ document.querySelectorAll('dialog').forEach(dialog => {
 });
 
 const photoButtons = [...document.querySelectorAll('[data-photo]')];
+if (photoButtons.length) {
 const photoDialog = document.querySelector('#photo-dialog');
 const lightboxImage = document.querySelector('#lightbox-image');
 const lightboxCaption = document.querySelector('#lightbox-caption');
@@ -96,4 +104,6 @@ photoDialog.addEventListener('keydown', event => {
     displayPhoto(photoIndex + (event.key === 'ArrowRight' ? 1 : -1));
   }
 });
+}
+
 document.querySelector('#year').textContent = String(new Date().getFullYear());

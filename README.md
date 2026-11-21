@@ -50,3 +50,9 @@ The contact links do not submit data on visitors' behalf. Subscriptions and mess
 ## Chapter document update
 
 Content was reconciled with the user-authorized ESF Mass Document in connected Google Drive. Later notes supersede older board roles and tentative fundraiser dates: Sai is co-VP, Ananya is secretary, and the fundraiser remains date/time TBA at Bluffview. Added ongoing programs, meeting guidance, newsletter and program interest forms, a $3,000 fundraising target (not funds raised), and expanded chapter recaps. Personal email addresses, attendance data, member hours spreadsheets, internal document links, and shopping assignments are not published. No medical eligibility or hospital-access requirements are invented. Newsletter sections remain planned, not published issues.
+
+## Separate pages
+
+The site now has eight independently accessible static pages: `index.html` (Home), `about.html` (mission and history), `updates.html` (happenings), `events.html` (upcoming and past events), `projects.html` (future and ongoing projects), `gallery.html` (chapter photos), `impact.html` (goals and accomplishments), and `leadership.html` (board). Shared menus identify the current page. Old homepage section links redirect through `page-map.js`; cross-page links work without JavaScript. Gallery code only initializes on pages with gallery controls.
+
+Run `npm ci` before building. `npm run dev` builds and serves `dist/`, including the existing Vercel Speed Insights module. `npm run check` validates links, targets, headings, metadata, and local files across all eight pages. The build copies every root HTML page and the shared assets to `dist/`, which is served by Vercel and Sites. Vercel Analytics and Speed Insights integrations are retained.
