@@ -83,3 +83,68 @@ nav{gap:18px}nav>a{font-size:.875rem;padding-block:10px}nav>a[aria-current="page
 @media(max-width:560px){.directory-grid{grid-template-columns:1fr}.page-heading{margin-bottom:15px}.interior-page main{padding-bottom:20px}.site-directory{padding-block:45px}.interior-page .notice{display:flex}.interior-page .notice>div:nth-last-child(2){padding-top:0}.interior-page .newsletter-project-intro,.interior-page .newsletter-topics{padding:24px}.interior-page .newsletter-project-intro h3{font-size:1.75rem}}
 
 .announcement{font-size:.875rem;flex-wrap:wrap;column-gap:.65rem;row-gap:0;text-align:center}
+
+/* About pairs the chapter’s own photos with the story behind each activity. */
+.about-opening,
+.about-mission {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.about-opening {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+.about-introduction h1 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2.8rem, 5.2vw, 5rem);
+  line-height: 1.02;
+}
+.about-introduction h1 span { display: block; color: var(--green); }
+.about-introduction > p,
+.about-mission p { max-width: 52ch; }
+.about-opening .text-link,
+.about-mission .text-link { text-decoration: underline; text-underline-offset: 0.3em; }
+.about-print {
+  position: relative;
+  margin: 0 0.4rem;
+  padding: clamp(0.5rem, 1vw, 0.85rem);
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  box-shadow: 0.3rem 0.45rem 0 #dce2ce;
+  transform: rotate(1.3deg);
+}
+.about-print::before {
+  content: "";
+  position: absolute;
+  width: 5rem;
+  height: 1.3rem;
+  background: #edc657db;
+  left: 40%;
+  top: -0.65rem;
+  transform: rotate(-6deg);
+}
+.about-print figcaption {
+  padding: 0.55rem 0.3rem 0.1rem;
+  font: 600 clamp(1.25rem, 2.1vw, 1.75rem)/1.2 Caveat, cursive;
+  text-align: center;
+}
+.about-mission {
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+  padding: clamp(1.3rem, 4.5vw, 4rem);
+  background: #e4eadc;
+  border-radius: 1rem;
+}
+.about-card-photo { margin: 0; }
+.about-card-photo img {
+  max-height: 22rem;
+  object-position: center;
+  border-radius: 0.4rem;
+}
+.about-card-photo figcaption { margin-top: 0.5rem; font-size: 0.875rem; }
+.about-mission h2 { max-width: 17ch; }
+@media (max-width: 740px) {
+  .about-opening, .about-mission { grid-template-columns: minmax(0, 1fr); }
+  .about-mission { gap: 1.5rem; }
+  .about-card-photo img { max-height: 16rem; }
+}
