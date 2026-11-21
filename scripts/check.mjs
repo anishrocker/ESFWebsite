@@ -2,7 +2,7 @@ import { readFile, readdir, access } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const root = new URL('../', import.meta.url);
 const files = (await readdir(root)).filter(file => file.endsWith('.html'));
-assert.equal(files.length, 8, 'Expected eight separate pages');
+assert.equal(files.length, 7, 'Expected seven separate pages');
 const pages = new Map();
 const titles = new Set();
 for (const file of files) {
@@ -38,9 +38,9 @@ for (const [file, { html, ids }] of pages) {
 }
 const css = await readFile(new URL('styles.css', root), 'utf8');
 for (const match of css.matchAll(/url\('([^']+)'\)/g)) await access(new URL(match[1], root));
-assert(!pages.get('index.html').html.includes('id="leadership"'), 'Move leadership off the homepage');
+assert(!pages.has('leadership.html'), 'Leadership page has been removed');
 assert(!pages.get('index.html').html.includes('id="future-projects"'), 'Move projects off the homepage');
-assert(pages.get('events.html').html.includes('November 2026 · Date TBA'), 'Preserve unconfirmed fundraiser date');
+assert(['2026-11-22T14:00:00-06:00', '2026-11-22T18:00:00-06:00'].every(time => pages.get('events.html').html.includes(time)), 'Show the confirmed fundraiser time');
 assert(pages.get('impact.html').html.includes('not BASIS Cedar Park chapter totals'), 'Preserve foundation attribution');
 const hosting = JSON.parse(await readFile(new URL('.openai/hosting.json', root), 'utf8'));
 assert(hosting.project_id && hosting.static.directory === 'dist', 'Invalid hosting configuration');

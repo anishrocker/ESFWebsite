@@ -15,6 +15,5 @@ export const sectionPages = {
   "gallery": "gallery.html",
   "goals": "impact.html",
   "chapter-target-title": "impact.html",
-  "impact": "impact.html",
-  "leadership": "leadership.html"
+  "impact": "impact.html"
 };
